@@ -10,7 +10,8 @@ export default function LayeredFood({ item, eager, poster, onReady, ref }) {
   useEffect(() => {
     if (!poster) return
     let live = true
-    Promise.all([...stack.current.querySelectorAll('.food__layer img')].map((i) => i.decode().catch(() => {}))).then(() => { if (live) { setReady(true); onReady?.() } })
+    const arrived = (img) => img.complete ? null : new Promise((done) => { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }) })
+    Promise.all([...stack.current.querySelectorAll('.food__layer img')].map(arrived)).then(() => { if (live) { setReady(true); onReady?.() } })
     return () => { live = false }
   }, [])
   const pc = (v, of) => `${(v / of) * 100}%`

@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import '@fontsource-variable/libre-caslon-condensed/wght.css'
-import '@fontsource-variable/libre-caslon-condensed/wght-italic.css'
+import '@fontsource/libre-caslon-condensed/latin-400.css'
+import '@fontsource/libre-caslon-condensed/latin-400-italic.css'
 import '@fontsource-variable/sofia-sans-condensed/wght.css'
 import './styles.css'
 import App from './App.jsx'

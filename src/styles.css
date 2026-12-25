@@ -289,6 +289,21 @@ dialog { color: inherit; border: 0; padding: 0; max-width: none; max-height: non
   .stage__buy { position: sticky; bottom: 0; z-index: 12; margin: 0 calc(var(--pad) * -1); padding: 14px var(--pad) 18px; background: var(--backdrop); gap: 12px; }
   .drawer__body { padding: 0 20px; }
 }
+/* phones held sideways, and other small wide windows: text and burger side by side again */
+@media (max-width: 819px) and (min-aspect-ratio: 11/10) {
+  .hero__inner { inset: var(--head) auto 0 0; width: 50%; padding: 0 0 10px var(--pad); }
+  .hero__copy h1 { font-size: clamp(1.7rem, min(5.6vw, 10.5vh), 3.4rem); }
+  .hero__copy p { margin: .7em 0 .9em; font-size: 1.0625rem; }
+  .hero__copy .btn { min-height: 44px; padding: 0 20px; }
+  .hero__cue { display: none; }
+  .room__table { height: 24%; }
+  .title-l, .title-r { top: 50%; bottom: auto; margin-top: -.4em; line-height: .8; }
+  .title-l { left: auto; right: 71%; font-size: 13.5vw; }
+  .title-r { left: 71%; right: auto; font-size: 8vw; }
+  .callouts__label { max-width: 24vw; line-height: 1.1; }
+  .callouts__label strong { font-size: 1.125rem; }
+  .callouts__label span { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
