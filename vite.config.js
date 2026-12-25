@@ -1,5 +1,13 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { signature } from './src/data/menu.js'
+import { money } from './src/lib/money.js'
+
+// Fills the first screen in index.html from the menu, so a changed price can never differ from the site.
+const firstDish = () => ({
+  name: 'first-dish',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/%dish\.(\w+)%/g, (_, key) => (key === 'price' ? money(signature.price) : signature[key])) },
+})
 
 // Puts the stylesheet inside index.html, so the first screen needs a single request.
 const inlineCss = () => ({
@@ -18,4 +26,4 @@ const inlineCss = () => ({
   },
 })
 
-export default defineConfig({ plugins: [react(), inlineCss()], base: './' })
+export default defineConfig({ plugins: [react(), firstDish(), inlineCss()], base: './' })

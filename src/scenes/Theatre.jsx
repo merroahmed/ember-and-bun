@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { createQueue } from '../lib/motion.js'
 import MainScene from './MainScene.jsx'
@@ -32,7 +32,14 @@ export default function Theatre({ target, onInk }) {
     return tl
   })
 
-  useEffect(() => { queue.current.run(target) }, [target])
+  // The burger scene is already on screen from index.html, so it is taken over in place, before the first paint.
+  useLayoutEffect(() => {
+    if (target !== 'main' || !document.documentElement.dataset.first) return
+    current.current = 'main'
+    gsap.set(el('main'), { zIndex: 2, visibility: 'visible' }); el('main').inert = false
+    main.current.greet()
+  }, [])
+  useEffect(() => { delete document.documentElement.dataset.first; queue.current.run(target) }, [target])
   useEffect(() => () => queue.current.kill(), [])
 
   // Wheel, swipe and arrow keys move through the current category; Escape steps back.

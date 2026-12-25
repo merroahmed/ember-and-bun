@@ -1,4 +1,4 @@
-import boxes from './bacon-cheeseburger.layers.json'
+import boxes from './bacon-cheeseburger.layers.json' with { type: 'json' }
 
 /*
   The burger's ingredients, top to bottom, cut out of one photograph.

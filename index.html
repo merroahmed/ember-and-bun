@@ -11,25 +11,26 @@
   </head>
   <body>
     <div id="root">
-      <!-- First paint: shown while the script downloads, then React takes over. Keep in step with Signature.jsx. -->
-      <header class="header" data-on="clear"><span class="header__logo"><span class="logo">Ember <i>&amp;</i> Bun</span></span></header>
-      <section class="signature" id="home"><div class="signature__stage">
+      <!-- First paint: shown while the script downloads, then React takes over. Keep in step with Header.jsx, MainScene.jsx; the name, words and price come from data/menu.js. -->
+      <header class="header" data-on="scene" style="--ink:#f3e6d3"><span class="header__logo"><span class="logo">Ember <i>&amp;</i> Bun</span></span><nav class="header__nav"><a href="#main" aria-current="page"><span class="wide-only">Main Dishes</span><span class="small-only">Mains</span></a><a href="#desserts"><span class="wide-only">Desserts</span><span class="small-only">Desserts</span></a><a href="#drinks"><span class="wide-only">Drinks</span><span class="small-only">Drinks</span></a><a href="#offers"><span class="wide-only">Special Offers</span><span class="small-only">Offers</span></a><a href="#story"><span class="wide-only">Our Story</span><span class="small-only">Story</span></a></nav></header>
+      <main class="theatre"><section class="scene scene--main" id="first" style="visibility:visible;--ink:#f3e6d3;--bg:%dish.bg%">
         <div class="room"><div class="room__lights"><i></i><i></i><i></i><i></i><i></i></div><div class="room__table"></div></div>
+        <p class="big big--l">Built</p><p class="big big--r">in layers</p>
         <div class="mover" id="first-burger"><div class="food" data-ready="false"><div class="food__shadow"></div><div class="food__stack" style="transform: translateY(-15.583%)"><img class="food__poster" src="./menu/bacon-cheeseburger/closed.webp" alt="Bacon Cheeseburger" /></div></div></div>
-        <div class="hero__inner"><div class="hero__copy">
-          <h1>Some burgers are just lunch.<em>Ours take longer to forget.</em></h1>
-          <p>Fresh ingredients, real fire, and layers worth slowing down for. Welcome to Ember&nbsp;&amp;&nbsp;Bun.</p>
-          <a class="btn" href="#menu">See the menu</a>
-        </div></div>
-      </div></section>
+        <div class="main__copy copy"><h1>%dish.name%</h1><p>%dish.description%</p></div>
+        <span class="btn cta">Take it apart <span>%dish.price%</span></span>
+      </section></main>
     </div>
     <script>
       (function () {
-        var w = document.documentElement.clientWidth, h = innerHeight, narrow = w < 820 && w < h * 1.1
-        var u = narrow ? Math.min(h * 0.37 / 562, w * 0.84 / 521) : Math.min(h * 0.68 / 562, w * 0.42 / 521)
+        var hash = location.hash.slice(1), first = document.getElementById('first')
+        if (/^(desserts|drinks|offers|story)$/.test(hash)) { document.getElementById('root').textContent = ''; return }
+        document.documentElement.dataset.first = '1'
+        var w = first.clientWidth, h = first.clientHeight, narrow = w < 820 && w < h * 1.1
+        var u = narrow ? Math.min(h * 0.4 / 562, w * 0.9 / 521) : Math.min(h * 0.64 / 562, w * 0.42 / 521)
         var m = document.getElementById('first-burger')
         m.style.setProperty('--u', u + 'px')
-        m.style.transform = narrow ? 'translate(' + w / 2 + 'px,' + h * 0.285 + 'px)' : 'translate(' + w * 0.71 + 'px,' + h * 0.51 + 'px)'
+        m.style.transform = 'translate(' + w / 2 + 'px,' + h * (narrow ? 0.51 : 0.5) + 'px)'
       })()
     </script>
     <script type="module" src="/src/main.jsx"></script>

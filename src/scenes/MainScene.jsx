@@ -13,7 +13,7 @@ const [item] = inCategory('main')
 const { layers } = item
 
 const plan = (w, h, head) => {
-  const narrow = w < 820
+  const narrow = w < 820 && w < h * 1.1
   if (narrow) {
     const room = h * 0.56 - head
     return { mode: 'column', closed: { x: w / 2, y: h * 0.51, u: Math.min((h * 0.4) / CLOSED_HEIGHT, (w * 0.9) / WIDTH) }, open: { x: (WIDTH / 2) * Math.min(room / OPEN_HEIGHT, (w * 0.55) / WIDTH) + 14, y: head + room / 2, u: Math.min(room / OPEN_HEIGHT, (w * 0.55) / WIDTH) } }
@@ -28,7 +28,7 @@ export default function MainScene({ ref }) {
   const root = useRef(null), mover = useRef(null), food = useRef(null), apart = useRef(null), heat = useRef(0), cta = useRef(null)
   const [size, setSize] = useState(null)
   const [detail, setDetail] = useState(false)
-  const opened = useRef(false)
+  const opened = useRef(false), ready = useRef(false), greeting = useRef(null), wantsHello = useRef(false)
 
   useLayoutEffect(() => {
     const el = root.current
@@ -75,15 +75,30 @@ export default function MainScene({ ref }) {
     if (!to) setTimeout(() => cta.current?.focus({ preventScroll: true }), 60) // once it is reachable again
   }
 
+  // On the very first visit index.html already shows this scene, so the burger does not drop in from
+  // nowhere: once every layer has loaded, the stack jumps apart and slams back together.
+  const hello = () => {
+    if (still() || opened.current) return
+    const tl = greeting.current = gsap.timeline({ delay: 0.15 })
+    ;[...layers].reverse().forEach((l, i) => {
+      const img = food.current?.querySelector(`[data-layer="${l.id}"] img`)
+      if (img) tl.to(img, { y: -i * window.innerHeight * 0.022, duration: 0.42, ease: 'power3.out' }, 0).to(img, { y: 0, duration: 0.3, ease: 'power3.in', clearProps: 'transform' }, 0.46 + i * 0.02)
+    })
+    tl.to(food.current, { keyframes: [{ scaleY: 0.93, scaleX: 1.03, duration: 0.09 }, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, .4)' }], transformOrigin: '50% 89%' }, 0.84)
+  }
+  const loaded = () => { ready.current = true; if (wantsHello.current) hello() }
+
   useImperativeHandle(ref, () => {
     const q = gsap.utils.selector(root)
     const fall = () => -window.innerHeight * 1.05
     return {
       ink: () => item.ink,
+      greet: () => { wantsHello.current = true; if (ready.current) hello() },
       step: () => {},
       back: () => { if (!opened.current) return false; open(false); return true },
       reset: () => { opened.current = false; setDetail(false); apart.current?.pause(0) },
       enter: () => {
+        greeting.current?.progress(1)
         const tl = gsap.timeline()
         const slices = [...layers].reverse().map((l) => q(`[data-layer="${l.id}"] img`)[0])
         tl.fromTo(root.current, { clipPath: 'inset(0% 0% 100% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 0.75, ease: 'power4.inOut', clearProps: 'clipPath' }, 0)
@@ -104,6 +119,7 @@ export default function MainScene({ ref }) {
         return tl
       },
       leave: () => {
+        wantsHello.current = false; greeting.current?.progress(1)
         const tl = gsap.timeline()
         const imgs = layers.map((l) => q(`[data-layer="${l.id}"] img`)[0])
         tl.to(imgs, { y: fall, duration: 0.55, stagger: 0.03, ease: 'power3.in' }, 0)
@@ -125,7 +141,7 @@ export default function MainScene({ ref }) {
       <p className="big big--l" aria-hidden="true">Built</p>
       <p className="big big--r" aria-hidden="true">in layers</p>
       <Flames heat={heat} />
-      <div className="mover" ref={mover} style={base ? { '--u': `${base}px` } : { visibility: 'hidden' }}><LayeredFood item={item} ref={food} eager /></div>
+      <div className="mover" ref={mover} style={base ? { '--u': `${base}px` } : { visibility: 'hidden' }}><LayeredFood item={item} ref={food} eager poster="./menu/bacon-cheeseburger/closed.webp" onReady={loaded} /></div>
       <button className="hit hit--main" onClick={() => open(!opened.current)} tabIndex={-1} aria-hidden="true" />
       <Callouts layers={layers} view={view} />
       <div className="main__copy copy" inert={detail}>
