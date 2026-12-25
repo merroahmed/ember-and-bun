@@ -24,7 +24,7 @@ export default function Closing() {
       <img className="closing__crown" src={part('crown')} alt="" loading="lazy" decoding="async" />
       <h2>{site.tagline[0]}<br />{site.tagline[1]}</h2>
       <img className="closing__base" src={part('base')} alt="" loading="lazy" decoding="async" />
-      <a className="btn btn--fire" href="#menu">Explore the menu</a>
+      <a className="btn btn--fire" href="#main">Explore the menu</a>
     </section>
   )
 }

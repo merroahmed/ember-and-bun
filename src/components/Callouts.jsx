@@ -7,7 +7,7 @@ export default function Callouts({ layers, view, active }) {
   const { cx, cy, u, w, h, mode } = view
   const at = ([x, y]) => [cx + (x - FRAME.cx) * u, cy + (y - OPEN_CENTRE) * u]
   const column = mode === 'column'
-  const gap = Math.min(110, w * 0.075)
+  const gap = view.gap ?? Math.min(110, w * 0.075)
   const colX = cx + (WIDTH / 2) * u + 24
 
   // In a single column, nudge neighbours apart evenly until every name has room.

@@ -126,7 +126,7 @@ export default function Signature() {
           <div className="hero__copy">
             <h1>Some burgers are just lunch.<em>Ours take longer to forget.</em></h1>
             <p>Fresh ingredients, real fire, and layers worth slowing down for. Welcome to Ember&nbsp;&amp;&nbsp;Bun.</p>
-            <a className="btn" href="#menu">See the menu</a>
+            <a className="btn" href="#main">See the menu</a>
           </div>
         </div>
         <p className="hero__cue" aria-hidden="true"><span>Scroll to take it apart</span></p>

@@ -23,7 +23,7 @@ export default function Story() {
     return () => mm.revert()
   }, [])
   return (
-    <section className="story" id="story" data-tone="dark" aria-labelledby="story-title" ref={root}>
+    <section className="story" id="reasons" data-tone="dark" aria-labelledby="story-title" ref={root}>
       <h2 id="story-title">There&rsquo;s a reason for the order.</h2>
       <figure className="story__photo"><img src={signature.photo} alt={signature.photoAlt} width="670" height="1200" loading="lazy" decoding="async" /></figure>
       <div className="story__text">

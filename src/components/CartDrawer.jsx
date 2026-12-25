@@ -3,21 +3,15 @@ import { site } from '../data/site.js'
 import { useCart } from '../state/cart.jsx'
 import { useDialog } from '../lib/useDialog.js'
 import { money } from '../lib/money.js'
-import LayeredFood from './LayeredFood.jsx'
+import { findItem } from '../data/menu.js'
+import ClosedBurger from './ClosedBurger.jsx'
 import Qty from './Qty.jsx'
 
-const closedStyle = (l) => ({ transform: `translateY(${(l.closed.y / l.box.h) * 100}%) scaleY(${l.closed.s})` })
-
-// Small assembled version, drawn from the same cut-outs as everywhere else.
+// Small still of whatever was ordered.
 function Thumb({ item }) {
-  if (!item.layers) return <img className="line__thumb" src={item.photo} alt="" />
-  return (
-    <div className="line__thumb" style={{ background: item.backdrop }} aria-hidden="true">
-      <div className="food"><div className="food__stack">
-        {item.layers.map((l) => <div key={l.id} className="food__layer" style={{ left: `${l.box.x / 6.7}%`, top: `${l.box.y / 12}%`, width: `${l.box.w / 6.7}%`, height: `${l.box.h / 12}%`, zIndex: l.z, ...closedStyle(l) }}><img src={l.src} alt="" /></div>)}
-      </div></div>
-    </div>
-  )
+  if (item.layers) return <div className="line__thumb" style={{ background: item.backdrop }} aria-hidden="true"><ClosedBurger /></div>
+  const parts = item.includes ? item.includes.map(([id]) => findItem(id)).filter((i) => i.photoSmall) : [item]
+  return <div className="line__thumb line__thumb--cut" style={{ background: item.bg }} aria-hidden="true">{parts.map((i) => <img key={i.id} src={i.photoSmall} alt="" />)}</div>
 }
 
 function Totals({ cart }) {
@@ -57,7 +51,7 @@ export default function CartDrawer() {
         {empty && (
           <div className="drawer__empty">
             <p>Nothing here yet.<br />The grill is patient.</p>
-            <a className="btn" href="#menu" onClick={dialog.close}>See the menu</a>
+            <a className="btn" href="#main" onClick={dialog.close}>See the menu</a>
           </div>
         )}
 
