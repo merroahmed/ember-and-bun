@@ -55,7 +55,7 @@ export default function Flames({ heat }) {
     let raf = 0, visible = false, blank = true, last = 0
 
     const size = () => {
-      const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(0.5, 400 / h) // fire is soft: a small buffer is plenty
+      const w = cv.clientWidth, h = cv.clientHeight, k = Math.min(0.5, 320 / h) // fire is soft: a small buffer is plenty
       cv.width = Math.max(1, w * k); cv.height = Math.max(1, h * k)
       gl.viewport(0, 0, cv.width, cv.height)
       gl.uniform2f(u.res, cv.width, cv.height)
@@ -64,11 +64,11 @@ export default function Flames({ heat }) {
     }
     const draw = (now) => {
       raf = visible ? requestAnimationFrame(draw) : 0
-      if (now - last < 30) return // about 30 fps
+      if (now - last < 38) return // about 25 fps is enough for fire
       last = now
       const h = heat.current
-      if (h < 0.01) { if (!blank) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); blank = true } return }
-      blank = false
+      if (h < 0.01) { if (!blank) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); blank = true; cv.style.visibility = 'hidden' } return }
+      if (blank) { blank = false; cv.style.visibility = 'visible' }
       gl.uniform1f(u.time, still ? 12 : (now / 1000) % 600); gl.uniform1f(u.heat, h)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     }

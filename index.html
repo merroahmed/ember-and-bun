@@ -7,11 +7,31 @@
     <meta name="description" content="Ember & Bun. Flame-grilled burgers built in layers, fresh fruit tarts, cold drinks and special offers." />
     <meta name="theme-color" content="#16110e" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="preload" as="image" href="./menu/bacon-cheeseburger/crown.webp" />
-    <link rel="preload" as="image" href="./menu/bacon-cheeseburger/patty.webp" />
+    <link rel="preload" as="image" href="./menu/bacon-cheeseburger/closed.webp" fetchpriority="high" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- First paint: shown while the script downloads, then React takes over. Keep in step with Signature.jsx. -->
+      <header class="header" data-on="clear"><span class="header__logo"><span class="logo">Ember <i>&amp;</i> Bun</span></span></header>
+      <section class="signature" id="home"><div class="signature__stage">
+        <div class="room"><div class="room__lights"><i></i><i></i><i></i><i></i><i></i></div><div class="room__table"></div></div>
+        <div class="mover" id="first-burger"><div class="food" data-ready="false"><div class="food__shadow"></div><div class="food__stack" style="transform: translateY(-15.583%)"><img class="food__poster" src="./menu/bacon-cheeseburger/closed.webp" alt="Bacon Cheeseburger" /></div></div></div>
+        <div class="hero__inner"><div class="hero__copy">
+          <h1>Some burgers are just lunch.<em>Ours take longer to forget.</em></h1>
+          <p>Fresh ingredients, real fire, and layers worth slowing down for. Welcome to Ember&nbsp;&amp;&nbsp;Bun.</p>
+          <a class="btn" href="#menu">See the menu</a>
+        </div></div>
+      </div></section>
+    </div>
+    <script>
+      (function () {
+        var w = document.documentElement.clientWidth, h = innerHeight, narrow = w < 820 && w < h * 1.1
+        var u = narrow ? Math.min(h * 0.37 / 562, w * 0.84 / 521) : Math.min(h * 0.68 / 562, w * 0.42 / 521)
+        var m = document.getElementById('first-burger')
+        m.style.setProperty('--u', u + 'px')
+        m.style.transform = narrow ? 'translate(' + w / 2 + 'px,' + h * 0.285 + 'px)' : 'translate(' + w * 0.71 + 'px,' + h * 0.51 + 'px)'
+      })()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
