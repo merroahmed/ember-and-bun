@@ -44,23 +44,15 @@ export default function Signature() {
   const base = p && Math.max(p.hero.u, p.mid.u) // laid out at its largest, then scaled down, so it stays sharp
   const view = p && { cx: p.open.x, cy: p.open.y, u: p.open.u, w: size.w, h: size.h, mode: p.narrow ? 'column' : 'sides' }
 
-  // Entrance: the burger is stacked in front of you, base first. Runs once, on the images
-  // inside each layer, so it never competes with the scroll timeline.
-  const ready = !!size
-  useLayoutEffect(() => {
-    if (!ready || window.scrollY > 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let hurry
-    const ctx = gsap.context(() => {
-      const imgs = [...layers].reverse().map((l) => `[data-layer="${l.id}"] img`)
-      const tl = gsap.timeline({ delay: 0.15 })
-      imgs.forEach((s, i) => tl.from(s, { y: () => -window.innerHeight * 0.9, duration: 0.85, ease: 'power3.out' }, i * 0.09).from(s, { opacity: 0, duration: 0.25 }, i * 0.09))
-      tl.from('.hero__copy > *', { y: 26, opacity: 0, duration: 0.9, stagger: 0.1, ease: 'power3.out' }, 0.35)
-      tl.from('.hero__cue', { opacity: 0, duration: 0.8 }, 1.3)
-      hurry = () => window.scrollY > 40 && tl.timeScale(5) // someone in a rush: get out of the way
-      window.addEventListener('scroll', hurry, { passive: true })
-    }, root)
-    return () => { window.removeEventListener('scroll', hurry); ctx.revert() }
-  }, [ready])
+  // Hello: once every layer is here, the stack loosens a little and settles. It runs on the
+  // images inside each layer, so it never competes with the scroll timeline.
+  const greet = () => {
+    if (window.scrollY > 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    ;[...layers].reverse().forEach((l, i) => {
+      const img = food.current?.querySelector(`[data-layer="${l.id}"] img`)
+      if (img) gsap.timeline({ delay: 0.25 }).to(img, { y: -i * 7, duration: 0.45, ease: 'power2.out' }).to(img, { y: 0, duration: 0.7, ease: 'bounce.out', clearProps: 'transform' })
+    })
+  }
 
   useLayoutEffect(() => {
     if (!p) return
@@ -118,7 +110,7 @@ export default function Signature() {
         <p className="title-r" aria-hidden="true">in layers</p>
         <Flames heat={heat} />
         <div className="mover" ref={mover} style={base ? { '--u': `${base}px` } : { visibility: 'hidden' }}>
-          <LayeredFood item={signature} ref={food} eager />
+          <LayeredFood item={signature} ref={food} eager poster="./menu/bacon-cheeseburger/closed.webp" onReady={greet} />
         </div>
         <Callouts layers={layers} view={view} active={p?.narrow ? active : null} />
         {p?.narrow && <p className="signature__caption" aria-hidden="true"><strong>{current.name}</strong> {current.note}</p>}
