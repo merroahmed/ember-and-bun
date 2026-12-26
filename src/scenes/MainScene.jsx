@@ -28,7 +28,7 @@ export default function MainScene({ ref }) {
   const root = useRef(null), mover = useRef(null), food = useRef(null), apart = useRef(null), heat = useRef(0), cta = useRef(null)
   const [size, setSize] = useState(null)
   const [detail, setDetail] = useState(false)
-  const opened = useRef(false), ready = useRef(false), greeting = useRef(null), wantsHello = useRef(false)
+  const opened = useRef(false), ready = useRef(false), greeting = useRef(null), wantsHello = useRef(false), stackHeight = useRef(0)
 
   useLayoutEffect(() => {
     const el = root.current
@@ -46,6 +46,7 @@ export default function MainScene({ ref }) {
 
   const p = size && plan(size)
   const base = p && Math.max(p.closed.u, p.open.u)
+  stackHeight.current = p?.mode === 'column' ? p.closed.u * CLOSED_HEIGHT : 0
   const view = p && { cx: p.open.x, cy: p.open.y, u: p.open.u, w: size.w, h: size.h, mode: p.mode, pitch: Math.min(31, (size.h * 0.54 - size.head - 40) / layers.length), gap: Math.min(64, size.w * 0.044) }
 
   useLayoutEffect(() => {
@@ -86,11 +87,14 @@ export default function MainScene({ ref }) {
   const hello = () => {
     if (still() || opened.current) return
     const tl = greeting.current = gsap.timeline({ delay: 0.15 })
+    // held upright the title is right above the bun, so the stack shrinks as it jumps and stays below it
+    const leap = (layers.length - 1) * window.innerHeight * 0.022, h = stackHeight.current
+    if (h) tl.to(food.current, { scale: h / (h + leap), transformOrigin: '50% 73.4%', duration: 0.42, ease: 'power3.out' }, 0).to(food.current, { scale: 1, duration: 0.36, ease: 'power3.in' }, 0.58)
     ;[...layers].reverse().forEach((l, i) => {
       const img = food.current?.querySelector(`[data-layer="${l.id}"] img`)
       if (img) tl.to(img, { y: -i * window.innerHeight * 0.022, duration: 0.42, ease: 'power3.out' }, 0).to(img, { y: 0, duration: 0.3, ease: 'power3.in', clearProps: 'transform' }, 0.46 + i * 0.02)
     })
-    tl.to(food.current, { keyframes: [{ scaleY: 0.93, scaleX: 1.03, duration: 0.09 }, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, .4)' }], transformOrigin: '50% 89%' }, 0.84)
+    tl.to(food.current, { keyframes: [{ scaleY: 0.93, scaleX: 1.03, duration: 0.09 }, { scaleY: 1, scaleX: 1, duration: 0.7, ease: 'elastic.out(1.1, .4)' }], transformOrigin: '50% 89%' }, h ? 0.94 : 0.84)
   }
   const loaded = () => { ready.current = true; if (wantsHello.current) hello() }
 
