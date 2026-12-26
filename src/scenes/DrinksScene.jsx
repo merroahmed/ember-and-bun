@@ -3,6 +3,7 @@ import { gsap } from 'gsap'
 import { inCategory } from '../data/menu.js'
 import { useCarousel } from '../lib/motion.js'
 import { CAN, drawCan, loadCan } from '../lib/canRoll.js'
+import { isTall } from '../lib/layout.js'
 import { money } from '../lib/money.js'
 import Arrows from '../components/Arrows.jsx'
 import Bits from '../components/Bits.jsx'
@@ -85,7 +86,7 @@ export default function DrinksScene({ ref, onInk }) {
       gsap.set(q('.word, .bits, .splash'), { visibility: 'hidden' })
       gsap.set(word(i), { visibility: 'visible', x: 0 })
       tl.fromTo(root.current, { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1, ease: 'power3.inOut', clearProps: 'clipPath' }, 0)
-      tl.fromTo(q('.frame'), { borderWidth: 0, borderColor: items[i].wordInk }, { borderWidth: () => (window.innerWidth < 820 ? 8 : 14), duration: 0.7, ease: 'power2.out' }, 0.75)
+      tl.fromTo(q('.frame'), { borderWidth: 0, borderColor: items[i].wordInk }, { borderWidth: () => (isTall(window.innerWidth, window.innerHeight) || window.innerHeight <= 520 ? 8 : 14), duration: 0.7, ease: 'power2.out' }, 0.75)
       // carried up by the flood, overshooting, with the label still spinning
       tl.fromTo(q('.can__move'), { y: h * 1.05, rotation: 16 }, { y: 0, rotation: 0, duration: 1.15, ease: 'back.out(1.15)' }, 0.35)
       tl.to(spin, { p: 1, duration: 1.35, ease: 'power3.out', onUpdate: () => draw((i + 1) % items.length, i, spin.p, 1) }, 0.35)

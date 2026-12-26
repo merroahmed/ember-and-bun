@@ -99,7 +99,7 @@ export default function DessertsScene({ ref, onInk }) {
           <path className="ring__line" d="M-578 0A578 578 0 0 1 578 0" pathLength="1" />
           <g className="ring__names">
             {items.map((m, i) => (
-              <g key={m.id} className="ring__name" data-on={i === index} style={{ '--n': i, '--a': `${(i - (items.length - 1) / 2) * SPREAD}deg` }} role="button" tabIndex={detail ? -1 : 0} aria-label={m.name} aria-pressed={i === index} onClick={() => show(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), show(i))}>
+              <g key={m.id} className="ring__name" data-on={i === index} data-near={Math.abs(i - index) < 2} style={{ '--n': i, '--a': `${(i - (items.length - 1) / 2) * SPREAD}deg` }} role="button" tabIndex={detail ? -1 : 0} aria-label={m.name} aria-pressed={i === index} onClick={() => show(i)} onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), show(i))}>
                 <text textAnchor="middle"><textPath href="#ring-arc" startOffset="50%">{m.short}</textPath></text>
               </g>
             ))}
@@ -108,7 +108,7 @@ export default function DessertsScene({ ref, onInk }) {
         </svg>
         <div className="tart__move">
           <button className="tart__hit" onClick={() => open(!opened.current)} tabIndex={-1} aria-hidden="true">
-            {items.map((m, i) => <img key={m.id} className="tart__img" data-i={i} src={m.photo} srcSet={`${m.photoSmall} 560w, ${m.photo} 1100w`} sizes="(max-width: 819px) 118vw, 64vw" alt="" draggable="false" decoding="async" />)}
+            {items.map((m, i) => <img key={m.id} className="tart__img" data-i={i} src={m.photo} srcSet={`${m.photoSmall} 560w, ${m.photo} 1100w`} sizes="(max-width: 1100px) and (max-aspect-ratio: 9/10) 80vw, 64vw" alt="" draggable="false" decoding="async" />)}
           </button>
         </div>
       </div>

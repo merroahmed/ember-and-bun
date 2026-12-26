@@ -11,18 +11,19 @@ gsap.registerPlugin(ScrollTrigger)
 const layers = signature.layers
 
 // Where the burger stands at each beat. `u` is pixels per photo unit.
-const plan = (w, h) => {
+const plan = ({ w, h, head, copy, from, to }) => {
   const narrow = w < 820 && w < h * 1.1
   if (narrow) {
-    const hero = { x: w / 2, y: h * 0.285, u: Math.min((h * 0.37) / CLOSED_HEIGHT, (w * 0.84) / WIDTH) }
-    const mid = { x: w / 2, y: h * 0.5, u: Math.min((h * 0.5) / CLOSED_HEIGHT, (w * 0.94) / WIDTH) }
-    const u = Math.min((h - 190) / OPEN_HEIGHT, (w * 0.57) / WIDTH)
-    const open = { u, x: (WIDTH / 2) * u + Math.max(10, w * 0.03), y: 74 + (OPEN_HEIGHT / 2) * u + Math.max(0, (h - 190 - OPEN_HEIGHT * u) / 2) }
+    const room = copy - head - 14 // between the header and the headline, whatever the screen
+    const hero = { x: w / 2, y: head + 4 + room / 2, u: Math.min(room / CLOSED_HEIGHT, (h * 0.37) / CLOSED_HEIGHT, (w * 0.84) / WIDTH) }
+    const mid = { x: w / 2, y: (from + to) / 2, u: Math.min((to - from) / CLOSED_HEIGHT, (w * 0.9) / WIDTH) } // between the two title lines
+    const free = h - head - 128, u = Math.min(free / OPEN_HEIGHT, (w * 0.57) / WIDTH)
+    const open = { u, x: (WIDTH / 2) * u + Math.max(10, w * 0.03), y: head + 14 + (OPEN_HEIGHT / 2) * u + Math.max(0, (free - OPEN_HEIGHT * u) / 2) }
     return { narrow, hero, mid, open }
   }
   const hero = { x: w * 0.71, y: h * 0.51, u: Math.min((h * 0.68) / CLOSED_HEIGHT, (w * 0.42) / WIDTH) }
   const mid = { x: w / 2, y: h * 0.53, u: Math.min((h * 0.8) / CLOSED_HEIGHT, (w * 0.5) / WIDTH) }
-  const open = { x: w / 2, y: 66 + (h - 66) / 2, u: Math.min((h - 110) / OPEN_HEIGHT, (w * 0.34) / WIDTH) }
+  const open = { x: w / 2, y: head + (h - head) / 2, u: Math.min((h - head - 40) / OPEN_HEIGHT, (w * 0.34) / WIDTH) }
   return { narrow, hero, mid, open }
 }
 
@@ -34,13 +35,17 @@ export default function Signature() {
 
   useLayoutEffect(() => {
     const el = stage.current
-    const measure = () => setSize((s) => (s && s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }))
+    const measure = () => {
+      const above = el.querySelector('.title-l'), below = el.querySelector('.title-r')
+      const now = { from: above.offsetTop + above.offsetHeight + 8, to: below.offsetTop - 6, w: el.clientWidth, h: el.clientHeight, head: parseFloat(getComputedStyle(el).getPropertyValue('--head')), copy: el.querySelector('.hero__inner').offsetTop }
+      setSize((s) => (s && Object.keys(now).every((k) => s[k] === now[k]) ? s : now))
+    }
     measure()
-    const ro = new ResizeObserver(measure); ro.observe(el)
+    const ro = new ResizeObserver(measure); ro.observe(el); ro.observe(el.querySelector('.hero__inner')) // the headline grows when its font arrives
     return () => ro.disconnect()
   }, [])
 
-  const p = size && plan(size.w, size.h)
+  const p = size && plan(size)
   const base = p && Math.max(p.hero.u, p.mid.u) // laid out at its largest, then scaled down, so it stays sharp
   const view = p && { cx: p.open.x, cy: p.open.y, u: p.open.u, w: size.w, h: size.h, mode: p.narrow ? 'column' : 'sides' }
 
@@ -50,7 +55,7 @@ export default function Signature() {
     if (window.scrollY > 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     ;[...layers].reverse().forEach((l, i) => {
       const img = food.current?.querySelector(`[data-layer="${l.id}"] img`)
-      if (img) gsap.timeline({ delay: 0.25 }).to(img, { y: -i * 7, duration: 0.45, ease: 'power2.out' }).to(img, { y: 0, duration: 0.7, ease: 'bounce.out', clearProps: 'transform' })
+      if (img) gsap.timeline({ delay: 0.25 }).to(img, { y: -i * (window.innerWidth < 820 ? 0.4 : 7), duration: 0.45, ease: 'power2.out' }).to(img, { y: 0, duration: 0.7, ease: 'bounce.out', clearProps: 'transform' })
     })
   }
 

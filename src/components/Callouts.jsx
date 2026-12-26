@@ -12,7 +12,7 @@ export default function Callouts({ layers, view, active }) {
 
   // In a single column, nudge neighbours apart evenly until every name has room.
   const ys = layers.map((l) => at(l.pin)[1])
-  if (column) for (let n = 0; n < 60; n++) for (let i = 1; i < ys.length; i++) { const over = 31 - (ys[i] - ys[i - 1]); if (over > 0) { ys[i - 1] -= over / 2; ys[i] += over / 2 } }
+  if (column) for (let n = 0; n < 60; n++) for (let i = 1; i < ys.length; i++) { const over = (view.pitch ?? 31) - (ys[i] - ys[i - 1]); if (over > 0) { ys[i - 1] -= over / 2; ys[i] += over / 2 } }
 
   const rows = layers.map((l, i) => {
     const right = column || l.side === 'right'

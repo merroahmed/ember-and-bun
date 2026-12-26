@@ -33,6 +33,7 @@
 .scene[data-detail='true'] .detail { opacity: 1; visibility: visible; transform: none; transition: opacity .5s .35s, visibility 0s, transform .8s .35s var(--out); }
 .detail__back { align-self: flex-end; margin-bottom: auto; }
 .detail__scroll { overflow-y: auto; scrollbar-width: thin; scrollbar-color: currentColor transparent; min-height: 0; animation: swap .6s var(--out) both; }
+.detail__scroll[data-more='true'] { -webkit-mask: linear-gradient(#000 calc(100% - 38px), transparent); mask: linear-gradient(#000 calc(100% - 38px), transparent); }
 .detail h2 { font-size: clamp(2.6rem, 4.200vw, 4.300rem); line-height: .94; letter-spacing: -.015em; }
 .detail h3 { font: 600 1.0625rem/1.3 var(--text); margin-top: 1.300em; }
 .detail__desc { margin-top: 1em; font-size: 1.25rem; }
@@ -116,7 +117,7 @@
 
 /* ---------- special offers ---------- */
 .offer__copy { position: absolute; z-index: 4; left: var(--pad); top: var(--head); bottom: 104px; width: 34vw; display: flex; flex-direction: column; justify-content: center; }
-.offer__price { font: 400 min(27vw, 50svh)/.78 var(--display); letter-spacing: -.045em; font-variant-numeric: lining-nums; margin-left: -.03em; white-space: nowrap; }
+.offer__price { font: 400 min(25vw, 42svh)/.78 var(--display); letter-spacing: -.045em; font-variant-numeric: lining-nums; margin-left: -.03em; white-space: nowrap; }
 .offer__price .swap { display: inline-block; }
 .offer__text h2 { font-size: clamp(2.200rem, 3.700vw, 3.800rem); line-height: 1; margin: .75em 0 .4em; }
 .offer__text p { font-size: 1.300rem; max-width: 21em; }
@@ -143,23 +144,16 @@
 .line__thumb--cut img:nth-child(3):nth-last-child(2) { translate: 10% 0; }
 .line__thumb--cut img:last-child:not(:first-child) { translate: 30% 0; }
 
-/* ---------- tablet, upright ---------- */
+/* ---------- small laptops and tablets on their side ---------- */
 @media (max-width: 1100px) {
   .header__nav { gap: 18px; }
   .drinks__copy { bottom: 96px; left: var(--pad); width: 17vw; }
   .main__copy { bottom: 96px; width: 26vw; }
-  .scene--main .callouts__label span { display: none; }
 }
+@media (max-width: 1250px), (max-height: 780px) { .callouts[data-mode='sides'] .callouts__label span { display: none; } }
 
-/* ---------- phone ---------- */
-@media (max-width: 819px) and (max-aspect-ratio: 11/10) {
-  :root { --head: 100px; }
-  .small-only { display: inline; }
-  .header { grid-template-columns: 1fr auto; grid-template-rows: 54px 46px; gap: 0; align-items: center; }
-  .header__cart { grid-area: 1 / 2; }
-  .header__nav { grid-area: 2 / 1 / 3 / 3; justify-content: space-between; gap: 8px; }
-  .header__nav a { padding: 10px 0 12px; font-size: 1.0625rem; }
-
+/* ---------- phones and tablets held upright (same rule as lib/layout.js) ---------- */
+@media (max-width: 819px) and (max-aspect-ratio: 11/10), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
   .arrow, .scene .cta { bottom: 20px; }
   .copy p { font-size: 1.125rem; }
   .bit { left: calc(var(--x) * 1% + var(--side) * 7%); width: calc(var(--w) * 1.150vmin); }
@@ -196,14 +190,14 @@
   .can { top: 43svh; }
   .word { top: 43svh; font-size: 27vw; gap: .02em; }
   .word[data-long='true'] { font-size: 22.500vw; }
-  .splash { top: 42svh; width: 128vw; margin-left: -64vw; margin-top: -64vw; }
+  .splash { --s: min(128vw, 76svh); top: 42svh; width: var(--s); margin-left: calc(var(--s) / -2); margin-top: calc(var(--s) / -2); }
   .drinks__copy { left: var(--pad); right: var(--pad); width: auto; bottom: 128px; text-align: center; }
   .drinks__copy h2 { font-size: 1.900rem; }
   .flavours { left: var(--pad); right: var(--pad); bottom: 76px; justify-content: center; gap: 22px; }
   .scene--drinks .bit { top: calc(var(--y) * .82svh); }
   .scene--drinks .arrow, .scene--drinks .cta { bottom: 24px; }
   .scene[data-detail='true'] .can { translate: -50% -57%; scale: .82; }
-  .scene[data-detail='true'] .splash { translate: 0 -4svh; }
+  .scene[data-detail='true'] .splash { translate: 0 -4svh; filter: opacity(.35); }
 
   .offer__copy { left: var(--pad); right: var(--pad); width: auto; top: calc(var(--head) + 1svh); bottom: auto; display: block; }
   .offer__copy .offer__price { font-size: min(36vw, 16svh); }
@@ -219,6 +213,70 @@
 }
 @media (max-width: 819px) and (max-aspect-ratio: 11/10) and (max-height: 700px) {
   .main__copy p, .drinks__copy p { display: none; }
+}
+@media (max-width: 819px) { .small-only { display: inline; } }
+/* narrow phones: the category names get a row of their own */
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) {
+  :root { --head: 100px; }
+  .header { grid-template-columns: 1fr auto; grid-template-rows: 54px 46px; gap: 0; align-items: center; }
+  .header__cart { grid-area: 1 / 2; }
+  .header__nav { grid-area: 2 / 1 / 3 / 3; justify-content: space-between; gap: 8px; }
+  .header__nav a { padding: 10px 0 12px; font-size: 1.0625rem; }
+  .title-l { top: calc(var(--head) + 1.500svh); }
+}
+/* upright tablets: the tall composition with room to breathe */
+@media (min-width: 600px) and (max-width: 819px) and (max-aspect-ratio: 11/10), (min-width: 820px) and (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  :root { --head: 66px; }
+  .copy p { font-size: 1.375rem; }
+  .main__copy p { max-width: 30em; margin: 0 auto; }
+  .main__copy h1 { font-size: 2.400rem; }
+  .arrow, .scene .cta, .scene--drinks .arrow, .scene--drinks .cta { bottom: 32px; }
+  .main__copy { bottom: 108px; }
+  .drinks__copy { bottom: 146px; }
+  .flavours { bottom: 92px; gap: 34px; }
+  .detail { bottom: 32px; left: 50%; right: auto; width: min(100% - 2 * var(--pad), 760px); margin-left: calc(min(100% - 2 * var(--pad), 760px) / -2); }
+  .detail h2 { font-size: 3rem; }
+  .detail__desc { font-size: 1.375rem; }
+  .detail p, .detail li { font-size: 1.25rem; line-height: 1.32; }
+  .detail__buy { margin-top: 22px; padding-top: 20px; }
+  .offer__text h2 { font-size: 3.200rem; }
+}
+/* the narrowest phones */
+@media (max-width: 350px) and (max-aspect-ratio: 11/10) {
+  .arrow { width: 44px; height: 44px; }
+  .scene .cta { padding: 0 14px; font-size: 1rem; gap: .5em; }
+  .signature .callouts[data-mode='column'] .callouts__label strong { font-size: .9375rem; }
+}
+/* short phones */
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) and (max-height: 780px) {
+  .hero__inner { padding-bottom: 26px; }
+  .hero__cue { display: none; }
+  .title-l { font-size: 21vw; }
+  .big { font-size: min(24vw, 11.500svh); }
+  .big--r { font-size: min(19vw, 9svh); top: calc(var(--head) + 8.500svh); }
+  .offer__text p:not(.offer__save) { display: none; }
+  .callouts[data-mode='column'] .callouts__label strong { font-size: 1rem; }
+  /* the ordered product keeps clear of the category names and of the way back */
+  .scene--desserts[data-detail='true'] .tart { transform: translate(0, calc(28.500svh + 72px - var(--top) - var(--d) / 2)) scale(.5); }
+  .scene[data-detail='true'] .can { translate: -50% -52%; scale: .7; }
+  .piece { height: calc(var(--ph) * min(.5svh, 1.100vw)); }
+  .piece--burger { --u: calc(var(--ph) * min(.5svh, 1.100vw) / 562); }
+}
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) and (max-height: 600px) {
+  .desserts__copy p { display: none; }
+  .scene--desserts[data-detail='true'] .tart { transform: translate(0, calc(28.500svh + 68px - var(--top) - var(--d) / 2)) scale(.42); }
+}
+/* laptops and tablets on their side with little height left under the browser bars */
+@media (min-height: 521px) and (max-height: 780px) and (min-aspect-ratio: 11/10) {
+  .offer__price { font-size: min(24vw, 34svh); }
+  .offer__copy { bottom: 92px; }
+  .offer__text h2 { font-size: min(3.700vw, 2.600rem); margin: .6em 0 .3em; }
+  .offer__text p { font-size: 1.1875rem; }
+  .detail { top: calc(var(--head) + 6px); bottom: 24px; }
+  .detail h2 { font-size: min(3.700vw, 2.500rem); }
+  .detail h3 { margin-top: .7em; }
+  .detail__desc { font-size: 1.1875rem; line-height: 1.35; margin-top: .5em; }
+  .detail__buy { margin-top: 14px; padding-top: 14px; gap: 12px; }
 }
 /* ---------- phones held sideways: the wide compositions, tightened ---------- */
 @media (max-height: 520px) and (min-aspect-ratio: 11/10) {
@@ -253,7 +311,7 @@
   .desserts__copy h2 { font-size: 1.900rem; }
   .desserts__copy p { margin-top: .2em; max-width: none; font-size: 1.0625rem; }
   .ring__name text { font-size: 34px; }
-  .scene--desserts { --top: 55svh; }
+  .scene--desserts { --top: 53svh; }
 
   .drinks__copy { left: var(--pad); bottom: 68px; width: 24vw; }
   .drinks__copy h2 { font-size: 1.300rem; margin: 0; }
@@ -268,6 +326,72 @@
   .scene--offers .arrow--next { left: calc(var(--pad) + 52px); }
   .scene--offers[data-detail='true'] .arrow--next { translate: 0 0; }
   .scene--offers .cta { left: calc(var(--pad) + 108px); }
+}
+@media (max-width: 640px) and (max-height: 520px) and (min-aspect-ratio: 11/10) {
+  .header { grid-template-columns: auto 1fr auto; gap: 16px; }
+  .header__nav { justify-content: center; gap: 14px; font-size: 1.0625rem; }
+  .logo { font-size: 1.200rem; }
+  .big--r { font-size: 9.200vw; }
+  .scene--main .callouts__label strong { font-size: .9375rem; }
+  .ring__name text { font-size: 28px; }
+  .scene--desserts { --d: min(59vw, 102svh); }
+  .detail { width: 34vw; }
+  .detail .qty button { width: 36px; }
+  .scene .cta { padding: 0 12px; gap: .5em; }
+}
+/* ---------- held upright: every part has a band of its own, nothing sits on anything else ---------- */
+@media (max-width: 819px) and (max-aspect-ratio: 11/10), (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  .scene { --bar: 84px; --panel: 57svh; --stage: calc((var(--head) + 38px + var(--panel)) / 2); }
+  .scene--desserts, .scene--drinks, .scene--offers { --panel: 54svh; }
+  .detail { top: var(--panel); }
+  .detail__back { top: calc(var(--head) - var(--panel)); }
+  .scene[data-detail='true'] .arrow { bottom: calc(100svh - var(--panel) + 10px); }
+  .bit:not([data-lead='true']) { display: none; }
+
+  .scene--main { --t: min(23vw, 10svh); }
+  .big--l { font-size: var(--t); top: calc(var(--head) + 1.500svh); }
+  .big--r { font-size: calc(var(--t) * .76); top: calc(var(--head) + 1.500svh + var(--t) * .98); }
+
+  .scene--desserts { --copy: 168px; --room: calc(100svh - var(--head) - var(--copy) - var(--bar)); --d: min(76vw, var(--room) * .85); --top: calc(var(--head) + var(--copy) + (var(--room) - var(--d) * 1.160) / 2 + var(--d) * .16); }
+  .desserts__copy { top: calc(var(--head) + 14px); padding: 0 var(--pad); }
+  .desserts__copy h2 { font-size: clamp(2rem, 9.600vw, 4rem); }
+  .desserts__copy p { margin-top: .4em; }
+  .ring__name:not([data-near='true']) { visibility: hidden; }
+  .scene--desserts .bit { left: calc(50% + var(--side) * 41%); top: calc(100svh - var(--bar) - 9vw); width: 13vw; }
+  .scene--desserts[data-detail='true'] .tart { transform: translate(0, calc(var(--stage) - var(--top) - var(--d) / 2)) scale(.74); }
+
+  .scene--drinks { --fs: min(27vw, 15svh); --name: 174px; --from: calc(var(--head) + 28px + var(--fs) * .8); --room: calc(100svh - var(--from) - var(--name)); --can: min(108vw, var(--room)); --mid: calc(var(--from) + var(--room) / 2); }
+  .word { top: calc(var(--head) + 14px); margin-top: 0; font-size: var(--fs); }
+  .word[data-long='true'] { font-size: min(22.500vw, 15svh); }
+  .can { top: var(--mid); }
+  .splash { --s: min(100vw, var(--can) * 1.060); top: var(--mid); }
+  .scene--drinks .bit { left: calc(50% + var(--side) * 37%); top: calc(var(--mid) + var(--side) * var(--can) * .2); width: min(20vw, 13svh); }
+  .scene--drinks[data-detail='true'] .can { translate: -50% calc(-50% + var(--stage) - var(--mid)); scale: .66; }
+  .scene--drinks[data-detail='true'] .word { opacity: 0; }
+  .scene--drinks[data-detail='true'] .splash { translate: none; filter: opacity(0); }
+
+  .offer__copy { top: calc(var(--head) + 1.800svh); }
+  .offer__text h2 { margin-top: .55em; }
+  .piece { height: calc(var(--ph) * min(.5svh, .85vw)); }
+  .piece--burger { --u: calc(var(--ph) * min(.5svh, .85vw) / 562); }
+  .scene--offers[data-detail='true'] .spread { transform: translateY(calc(var(--panel) - 87svh - 14px)) scale(.6); }
+}
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) and (min-height: 701px) { .scene--drinks { --name: 226px; } }
+@media (min-width: 600px) and (max-width: 819px) and (max-aspect-ratio: 11/10), (min-width: 820px) and (max-width: 1100px) and (max-aspect-ratio: 9/10) {
+  .scene { --bar: 100px; }
+  .scene--desserts { --copy: 190px; }
+  .scene--drinks { --name: 244px; }
+}
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) and (max-height: 780px) {
+  .scene--offers .detail__desc { display: none; } /* the list below says the same */
+}
+@media (max-width: 599px) and (max-aspect-ratio: 11/10) and (max-height: 600px) {
+  .scene--desserts { --copy: 90px; }
+  .scene--desserts[data-detail='true'] .tart { transform: translate(0, calc(var(--stage) - var(--top) - var(--d) / 2)) scale(.56); }
+}
+@media (hover: none) { /* a tap must not leave things stuck in their hover state */
+  .can__hit:hover canvas { transform: none; }
+  .tart__hit:hover .tart__img, .scene .cta:hover { scale: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .swap, .bit img, .detail__scroll { animation: none; }

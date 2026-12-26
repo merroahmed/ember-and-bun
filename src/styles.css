@@ -10,7 +10,7 @@
   --rule: rgb(243 230 211 / .18);
   --display: 'Libre Caslon Condensed Variable', 'Libre Caslon Condensed', 'Times New Roman', serif;
   --text: 'Sofia Sans Condensed Variable', 'Arial Narrow', sans-serif;
-  --pad: clamp(20px, 4.4vw, 72px);
+  --pad: max(clamp(20px, 4.4vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right)); /* clear of a notch */
   --head: 66px;
   --out: cubic-bezier(.2, .75, .2, 1);
 }
@@ -155,7 +155,7 @@ dialog { color: inherit; border: 0; padding: 0; max-width: none; max-height: non
 .drawer__empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 28px; text-align: center; }
 .drawer__empty p { font: 400 2rem/1.15 var(--display); }
 .lines { flex: 1; overflow-y: auto; }
-.line { display: grid; grid-template-columns: 92px 1fr auto; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.line { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 16px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
 .line__thumb { position: relative; width: 92px; height: 108px; overflow: hidden; object-fit: cover; --u: .152px; }
 .line__thumb .food { left: calc(50% - 336 * var(--u)); top: calc(50% - 787 * var(--u)); }
 .line__thumb .food__layer, .plate .food__layer { will-change: auto; }
@@ -215,7 +215,7 @@ dialog { color: inherit; border: 0; padding: 0; max-width: none; max-height: non
   .drawer__body { padding: 0 20px; }
 }
 /* phones held sideways, and other small wide windows: text and burger side by side again */
-@media (max-width: 819px) and (min-aspect-ratio: 11/10) {
+@media (max-width: 819px) and (min-aspect-ratio: 11/10), (max-height: 520px) and (min-aspect-ratio: 11/10) {
   .hero__inner { inset: var(--head) auto 0 0; width: 50%; padding: 0 0 10px var(--pad); }
   .hero__copy h1 { font-size: clamp(1.7rem, min(5.6vw, 10.5vh), 3.4rem); }
   .hero__copy p { margin: .7em 0 .9em; font-size: 1.0625rem; }
@@ -236,6 +236,11 @@ dialog { color: inherit; border: 0; padding: 0; max-width: none; max-height: non
 @media (min-width: 820px) and (max-height: 760px) {
   .hero__cue { left: auto; right: var(--pad); }
 }
-@media (min-width: 600px) and (max-width: 819px) {
+@media (max-width: 380px) {
+  .line { grid-template-columns: 62px minmax(0, 1fr) auto; gap: 12px; }
+  .line__thumb { width: 62px; height: 84px; --u: .103px; }
+  .qty button { width: 40px; }
+}
+@media (min-width: 600px) and (max-width: 1100px) {
   .callouts[data-mode='column'] .callouts__label strong { font-size: 1.35rem; }
 }

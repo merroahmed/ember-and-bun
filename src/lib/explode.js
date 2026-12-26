@@ -13,6 +13,8 @@ const byId = (root, l) => root.querySelector(`[data-layer="${l.id}"]`)
 const closedVars = (l) => ({ yPercent: (l.closed.y / l.box.h) * 100, scaleY: l.closed.s })
 
 export const setClosed = (root, layers) => {
+  // Start clean: after a resize GSAP keeps the old offsets in pixels and would add the new ones on top.
+  gsap.set([root.querySelector('.food__stack'), ...layers.map((l) => byId(root, l))], { clearProps: 'transform' })
   layers.forEach((l) => gsap.set(byId(root, l), closedVars(l)))
   gsap.set(root.querySelector('.food__stack'), { yPercent: (-(CLOSED_CENTRE - 600) / FRAME.h) * 100 })
 }

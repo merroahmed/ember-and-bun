@@ -4,6 +4,7 @@ import { inCategory } from '../data/menu.js'
 import { addExplode, setClosed, CLOSED_HEIGHT, OPEN_HEIGHT, WIDTH } from '../lib/explode.js'
 import { money } from '../lib/money.js'
 import { still } from '../lib/motion.js'
+import { isTall } from '../lib/layout.js'
 import LayeredFood from '../components/LayeredFood.jsx'
 import Callouts from '../components/Callouts.jsx'
 import Flames from '../components/Flames.jsx'
@@ -12,11 +13,10 @@ import Detail from '../components/Detail.jsx'
 const [item] = inCategory('main')
 const { layers } = item
 
-const plan = (w, h, head) => {
-  const narrow = w < 820 && w < h * 1.1
-  if (narrow) {
-    const room = h * 0.56 - head
-    return { mode: 'column', closed: { x: w / 2, y: h * 0.51, u: Math.min((h * 0.4) / CLOSED_HEIGHT, (w * 0.9) / WIDTH) }, open: { x: (WIDTH / 2) * Math.min(room / OPEN_HEIGHT, (w * 0.55) / WIDTH) + 14, y: head + room / 2, u: Math.min(room / OPEN_HEIGHT, (w * 0.55) / WIDTH) } }
+const plan = ({ w, h, head, from, to }) => {
+  if (isTall(w, h)) {
+    const top = head + 40, room = h * 0.54 - top // the way back sits above the open burger
+    return { mode: 'column', closed: { x: w / 2, y: (from + to) / 2, u: Math.min((to - from) / CLOSED_HEIGHT, (w * 0.86) / WIDTH) }, open: { x: (WIDTH / 2) * Math.min(room / OPEN_HEIGHT, (w * 0.55) / WIDTH) + 14, y: top + room / 2, u: Math.min(room / OPEN_HEIGHT, (w * 0.55) / WIDTH) } }
   }
   const u = Math.min((h - head - 40) / OPEN_HEIGHT, (w * 0.25) / WIDTH)
   return { mode: 'sides', closed: { x: w / 2, y: h * 0.5, u: Math.min((h * 0.64) / CLOSED_HEIGHT, (w * 0.42) / WIDTH) }, open: { x: w * 0.326, y: head + (h - head) / 2, u } }
@@ -32,15 +32,21 @@ export default function MainScene({ ref }) {
 
   useLayoutEffect(() => {
     const el = root.current
-    const measure = () => el.clientWidth && setSize((s) => (s && s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight, head: parseFloat(getComputedStyle(el).getPropertyValue('--head')) }))
+    const words = el.querySelector('.big--r'), copy = el.querySelector('.main__copy')
+    const measure = () => {
+      if (!el.clientWidth) return
+      // held upright, the closed burger stands between the big words and its name (same sum in index.html)
+      const from = Math.round(words.offsetTop + words.offsetHeight * 1.3 + 6), to = copy.offsetTop - 18
+      setSize((s) => (s && s.w === el.clientWidth && s.h === el.clientHeight && s.from === from && s.to === to ? s : { w: el.clientWidth, h: el.clientHeight, from, to, head: parseFloat(getComputedStyle(el).getPropertyValue('--head')) }))
+    }
     measure()
-    const ro = new ResizeObserver(measure); ro.observe(el)
+    const ro = new ResizeObserver(measure); ro.observe(el); ro.observe(copy); ro.observe(words)
     return () => ro.disconnect()
   }, [])
 
-  const p = size && plan(size.w, size.h, size.head)
+  const p = size && plan(size)
   const base = p && Math.max(p.closed.u, p.open.u)
-  const view = p && { cx: p.open.x, cy: p.open.y, u: p.open.u, w: size.w, h: size.h, mode: p.mode, gap: Math.min(64, size.w * 0.044) }
+  const view = p && { cx: p.open.x, cy: p.open.y, u: p.open.u, w: size.w, h: size.h, mode: p.mode, pitch: Math.min(31, (size.h * 0.54 - size.head - 40) / layers.length), gap: Math.min(64, size.w * 0.044) }
 
   useLayoutEffect(() => {
     if (!p) return
